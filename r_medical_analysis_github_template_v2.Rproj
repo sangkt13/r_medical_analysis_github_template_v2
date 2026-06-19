@@ -1,0 +1,36 @@
+# 06_survival_epi.R
+# Survival analysis và chỉ số dịch tễ học cơ bản
+
+source("scripts/04_regression_models.R")
+
+required <- c("survival", "survminer")
+for (pkg in required) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    message("Package ", pkg, " chưa cài. Bỏ qua survival analysis.")
+    quit(save = "no", status = 0)
+  }
+}
+
+time_var <- plan$variables$survival_time
+event_var <- plan$variables$survival_event
+group_var <- plan$variables$group
+
+epi_results <- list()
+
+if (all(c(time_var, event_var, group_var) %in% names(data2))) {
+  surv_formula <- as.formula(paste0("survival::Surv(", time_var, ", ", event_var, ") ~ ", group_var))
+  fit_km <- survival::survfit(surv_formula, data = data2)
+  fit_cox <- survival::coxph(surv_formula, data = data2)
+
+  epi_results$cox_model <- broom::tidy(fit_cox, exponentiate = TRUE, conf.int = TRUE)
+  epi_results$event_rate <- incidence_rate(sum(data2[[event_var]], na.rm = TRUE), sum(data2[[time_var]], na.rm = TRUE), multiplier = 1000)
+  epi_results$response_prevalence <- prevalence_ci(sum(data2$response == 1, na.rm = TRUE), nrow(data2))
+
+  km_plot <- survminer::ggsurvplot(fit_km, data = data2, risk.table = TRUE)
+  ggplot2::ggsave("outputs/figures/06_kaplan_meier.png", km_plot$plot, width = 8, height = 5, dpi = 300)
+  saveRDS(fit_cox, "outputs/models/cox_model.rds")
+}
+
+save_xlsx(epi_results, "outputs/tables/06_survival_epi.xlsx")
+
+message("Survival and epidemiology analysis completed.")

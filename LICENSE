@@ -1,0 +1,39 @@
+# 05_longitudinal_mixed_models.R
+# Mô hình dữ liệu lặp lại / longitudinal mixed model
+
+source("scripts/04_regression_models.R")
+
+required <- c("lme4", "broom.mixed")
+for (pkg in required) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    message("Package ", pkg, " chưa cài. Bỏ qua mixed model.")
+    quit(save = "no", status = 0)
+  }
+}
+
+repeated <- plan$variables$repeated_outcomes
+id_var <- plan$variables$id
+group_var <- plan$variables$group
+
+if (all(c(id_var, group_var, repeated) %in% names(data))) {
+  long_data <- data |>
+    select(all_of(c(id_var, group_var, repeated))) |>
+    pivot_longer(cols = all_of(repeated), names_to = "timepoint", values_to = "vas") |>
+    mutate(
+      timepoint = factor(timepoint, levels = repeated),
+      group = factor(.data[[group_var]], levels = c(0, 1), labels = c("Control", "Treatment"))
+    )
+
+  fit_mixed <- lme4::lmer(vas ~ group * timepoint + (1 | id), data = long_data)
+
+  mixed_results <- broom.mixed::tidy(fit_mixed, effects = "fixed", conf.int = TRUE)
+  readr::write_csv(long_data, "data/processed/longitudinal_data.csv")
+  saveRDS(fit_mixed, "outputs/models/longitudinal_mixed_model.rds")
+
+  save_xlsx(
+    list(mixed_model_fixed_effects = mixed_results),
+    "outputs/tables/05_longitudinal_mixed_model.xlsx"
+  )
+}
+
+message("Longitudinal mixed model completed.")

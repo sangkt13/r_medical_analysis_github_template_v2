@@ -1,0 +1,40 @@
+# 04_regression_models.R
+# Hồi quy tuyến tính và logistic theo analysis_plan
+
+source("scripts/03_group_comparison.R")
+
+group_var <- plan$variables$group
+primary_outcome <- plan$variables$primary_outcome
+binary_outcome <- plan$variables$binary_outcome
+covars <- plan$variables$covariates
+
+model_data <- data2 |>
+  mutate(across(all_of(c(group_var, "sex")), as.factor))
+
+results <- list()
+
+if (all(c(primary_outcome, group_var, covars) %in% names(model_data))) {
+  formula_lm <- as.formula(
+    paste(primary_outcome, "~", paste(c(group_var, covars), collapse = " + "))
+  )
+  fit_lm <- lm(formula_lm, data = model_data)
+  results$linear_regression <- broom::tidy(fit_lm, conf.int = TRUE)
+  saveRDS(fit_lm, "outputs/models/linear_regression.rds")
+}
+
+if (all(c(binary_outcome, group_var, covars) %in% names(model_data))) {
+  formula_logit <- as.formula(
+    paste(binary_outcome, "~", paste(c(group_var, covars), collapse = " + "))
+  )
+  fit_logit <- glm(formula_logit, data = model_data, family = binomial())
+  results$logistic_regression_or <- broom::tidy(fit_logit, exponentiate = TRUE, conf.int = TRUE)
+  saveRDS(fit_logit, "outputs/models/logistic_regression.rds")
+}
+
+if (length(results) == 0) {
+  results$note <- tibble(message = "Không đủ biến để chạy hồi quy.")
+}
+
+save_xlsx(results, "outputs/tables/04_regression_models.xlsx")
+
+message("Regression models completed.")

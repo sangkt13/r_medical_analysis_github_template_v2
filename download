@@ -1,0 +1,44 @@
+# 03_group_comparison.R
+# So sánh nhóm tự động theo kiểu biến
+
+source("scripts/02_descriptive_table.R")
+
+group_var <- plan$variables$group
+g <- data2[[group_var]]
+
+numeric_vars <- data2 |>
+  select(where(is.numeric)) |>
+  select(-any_of(c(plan$variables$id, group_var))) |>
+  names()
+
+numeric_results <- purrr::map_dfr(numeric_vars, function(v) {
+  choose_numeric_test(data2[[v]], g) |>
+    mutate(variable = v, .before = 1)
+})
+
+categorical_vars <- data2 |>
+  select(where(~is.character(.) || is.factor(.))) |>
+  select(-any_of(group_var)) |>
+  names()
+
+categorical_results <- purrr::map_dfr(categorical_vars, function(v) {
+  tab <- table(data2[[v]], g)
+  if (any(tab < 5)) {
+    test <- stats::fisher.test(tab)
+    method <- "Fisher exact test"
+  } else {
+    test <- stats::chisq.test(tab)
+    method <- "Chi-square test"
+  }
+  tibble(variable = v, method = method, p_value = test$p.value, p_value_formatted = fmt_p(test$p.value))
+})
+
+save_xlsx(
+  list(
+    numeric_group_comparison = numeric_results,
+    categorical_group_comparison = categorical_results
+  ),
+  "outputs/tables/03_group_comparison.xlsx"
+)
+
+message("Group comparison completed.")

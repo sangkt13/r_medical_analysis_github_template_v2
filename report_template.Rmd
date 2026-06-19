@@ -1,0 +1,77 @@
+# Các module phân tích trong template
+
+## 1. Data validation
+
+Script: `scripts/01_import_validate.R`
+
+Kiểm tra:
+- biến thiếu so với codebook
+- biến thừa
+- missing data
+- duplicate ID
+- outlier theo IQR
+- kiểu biến
+
+## 2. Descriptive statistics
+
+Script: `scripts/02_descriptive_table.R`
+
+Tạo bảng mô tả theo nhóm bằng `gtsummary`.
+
+## 3. Group comparison
+
+Script: `scripts/03_group_comparison.R`
+
+Chọn kiểm định theo loại biến:
+- numeric chuẩn: t-test
+- numeric không chuẩn: Mann-Whitney U
+- categorical: Chi-square/Fisher
+
+## 4. Regression
+
+Script: `scripts/04_regression_models.R`
+
+Gồm:
+- linear regression cho outcome liên tục
+- logistic regression cho outcome nhị phân
+
+## 5. Longitudinal / repeated measures
+
+Script: `scripts/05_longitudinal_mixed_models.R`
+
+Dùng mixed model cho dữ liệu lặp lại.
+
+## 6. Survival / epidemiology
+
+Script: `scripts/06_survival_epi.R`
+
+Gồm:
+- Kaplan-Meier
+- Cox model
+- prevalence với confidence interval
+- incidence rate
+
+## 7. Cluster analysis
+
+Script: `scripts/07_clustering.R`
+
+Gồm:
+- chuẩn hóa biến
+- k-means
+- silhouette
+- hình cluster
+
+## 8. Machine learning
+
+Script: `scripts/08_machine_learning.R`
+
+Gồm:
+- chia train/test
+- logistic classification
+- accuracy, ROC AUC
+
+## 9. Bayesian
+
+Script: `scripts/09_bayesian_basic.R`
+
+Dùng `rstanarm` nếu đã cài.
